@@ -1,0 +1,18 @@
+# quiz 錯題紀錄（個人進度，不入版控）
+.quiz-wrong.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 避免誤提交憑證
+.aws/
+*.pem
+.env
