@@ -8,6 +8,8 @@
 |---|---|
 | 零停機 + 秒級回滾 | Blue/Green（CodeDeploy / Elastic Beanstalk swap URL / ALB weighted TG） |
 | 先用小流量驗證 | Canary（CodeDeploy Lambda/ECS、API Gateway canary、ALB weighted TG） |
+| 在現有執行個體上部署、不能增加執行個體 | In-place（CodeDeploy EC2：AllAtOnce / HalfAtATime / OneAtATime） |
+| CodeDeploy 部署 ECS / Lambda | 沒有 In-place：ECS 只能 Blue/Green，Lambda 用 alias 切流量 |
 | 不能增加成本 | Rolling |
 | 維持滿載容量 | Rolling with additional batch |
 | 部署失敗必須不影響現有執行個體 | Immutable |

@@ -45,14 +45,46 @@
 
 ## 2. 部署策略速查
 
-| 策略 | 停機 | 回滾速度 | 成本 | 關鍵字 |
-|---|---|---|---|---|
-| All-at-once | 有 | 慢（需重新部署） | 低 | 最快完成、可接受停機 |
-| Rolling | 無（容量下降） | 慢 | 低 | 不增加成本 |
-| Rolling with additional batch | 無（維持容量） | 慢 | 中 | 維持滿載容量 |
-| Immutable | 無 | 快（終止新 ASG） | 高 | 新機器、最安全的 in-place 替代 |
-| Blue/Green | 無 | 最快（切回） | 最高 | 立即回滾、零停機 |
-| Canary / Linear | 無 | 快 | 中 | 小比例流量驗證 |
+### In-place 與 Replacement：兩大類部署方式
+
+所有部署策略可以先分成兩大類，差別在於**新版本跑在原本的機器上，還是新的機器上**。
+
+| 類別 | 做法 | 包含的策略 | 失敗時 |
+|---|---|---|---|
+| **In-place（原地更新）** | 在**原本的機器**上停掉舊版、安裝並啟動新版 | All-at-once、Rolling | 機器已被改動，要重新部署舊版才能回滾 |
+| **Replacement（替換）** | **開新的機器 / task** 跑新版，確認後再關掉舊的 | Rolling with additional batch、Immutable、Blue/Green（含 Canary / Linear） | 舊的機器沒動過，丟掉新的或把流量切回即可 |
+
+- In-place 依「一次換幾台」再細分：全部一起換 = **All-at-once**（會停機）；一次換一部分 = **Rolling**（不停機，但容量暫時下降）。
+- **Canary / Linear 不是獨立策略**，而是 Blue/Green 的**流量切換方式**：一次切 100% = All-at-once（例如 `ECSAllAtOnce`，不停機）；先切一小部分 = Canary；每隔固定時間切等量 = Linear。
+- 注意兩種「All-at-once」意思不同：In-place 的 All-at-once **會停機**；Blue/Green 裡的 `ECSAllAtOnce` / `LambdaAllAtOnce` 只是一次切換全部流量，**不停機**。
+
+**CodeDeploy 部署到 EC2** 時，第一步就要選 In-place 或 Blue/Green；選 In-place 再用 deployment config 決定一次換幾台：
+
+| deployment config | 意思 | 對應的策略 |
+|---|---|---|
+| `CodeDeployDefault.AllAtOnce` | 所有執行個體同時更新 | All-at-once |
+| `CodeDeployDefault.HalfAtATime` | 一次更新一半 | Rolling |
+| `CodeDeployDefault.OneAtATime` | 一次更新一台 | Rolling |
+
+**為什麼容器（ECS）沒有 In-place**：task 啟動後內容就固定，換版本只能用新 image 啟動新 task 再關掉舊的。因此：
+- **CodeDeploy → ECS 只能用 Blue/Green**（可搭配 Canary / Linear / AllAtOnce 切流量）。
+- ECS 本身的 **Rolling update** 雖然叫 Rolling，實際是一批批啟動新 task、關閉舊 task，本質上屬於 Replacement。
+- **CodeDeploy → Lambda** 也沒有 In-place，靠 alias 權重在兩個版本間切換流量。
+
+**考試判斷**
+- 「在**現有執行個體**上部署」「**不能增加**執行個體 / 成本」→ In-place（All-at-once 或 Rolling）
+- 「部署失敗**不能影響現有執行個體**」「要能**快速回滾**」→ Replacement（Immutable 或 Blue/Green）
+
+### 各策略比較
+
+| 策略 | 類別 | 停機 | 回滾速度 | 成本 | 關鍵字 |
+|---|---|---|---|---|---|
+| All-at-once | In-place | 有 | 慢（需重新部署） | 低 | 最快完成、可接受停機 |
+| Rolling | In-place | 無（容量下降） | 慢 | 低 | 不增加成本 |
+| Rolling with additional batch | Replacement（部分） | 無（維持容量） | 慢 | 中 | 維持滿載容量 |
+| Immutable | Replacement | 無 | 快（終止新 ASG） | 高 | 新機器、失敗不影響現有機器 |
+| Blue/Green | Replacement | 無 | 最快（切回） | 最高 | 立即回滾、零停機 |
+| Canary / Linear | Replacement（Blue/Green 的流量切換方式） | 無 | 快 | 中 | 小比例流量驗證 |
 
 ## 3. 考試關鍵字 → 答案
 

@@ -99,7 +99,7 @@ CRR 只會複寫規則建立後的新物件。S3 Batch Replication 可以複寫�
 </details>
 
 ### Q7
-一個 Web 應用程式在 ASG 中執行，使用者 session 存放於執行個體的記憶體。每次 scale-in 或替換執行個體時，部分使用者會被登出。如何以最小改動解決？（選兩項）
+一個 Web 應用程式在 ASG 中執行，使用者 session 存放於執行個體的記憶體。每次 scale-in 或替換執行個體時，部分使用者會被登出。下列哪兩個方案**各自都能**解決此問題？（選兩項）
 
 - A. 將 session 外部化到 ElastiCache（Redis/Valkey）
 - B. 將 session 外部化到 DynamoDB
@@ -111,7 +111,7 @@ CRR 只會複寫規則建立後的新物件。S3 Batch Replication 可以複寫�
 
 **答案：A, B**
 
-將 session 狀態移出執行個體（ElastiCache 或 DynamoDB）後，應用程式就變成無狀態，任何執行個體終止都不影響使用者。C 的 sticky session 在執行個體終止時仍會遺失 session，且關閉 Auto Scaling 違反彈性需求。
+將 session 狀態移出執行個體（ElastiCache 或 DynamoDB）後，應用程式就變成無狀態，任何執行個體終止都不影響使用者。A 與 B 是兩個可替代的方案，擇一即可，不需要同時採用。C 的 sticky session 在執行個體終止時仍會遺失 session，且關閉 Auto Scaling 違反彈性需求。
 
 </details>
 

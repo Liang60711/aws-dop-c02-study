@@ -33,6 +33,7 @@
 .
 ├── README.md                 # 本檔：總覽與進度追蹤
 ├── study-plan.md             # 10 週讀書計畫
+├── learning-order.md         # 領域學習順序（對應工作上的藍綠部署）
 ├── cheatsheets/
 │   └── decision-tables.md    # 情境 → 服務 對照速查表
 ├── domains/                  # 六大領域重點筆記 + 動手實作 (Lab)
@@ -44,7 +45,7 @@
 ## 使用方式
 
 ### 1. 閱讀筆記
-依 [study-plan.md](study-plan.md) 的週次，讀 `domains/` 下對應筆記並完成 Lab。
+先看 [learning-order.md](learning-order.md) 決定領域順序，再依 [study-plan.md](study-plan.md) 的週次，讀 `domains/` 下對應筆記並完成 Lab。
 
 ### 2. 在 GitHub 上直接做題
 `practice/*.md` 中每題答案都收在可展開的 `<details>` 區塊，先作答再展開。

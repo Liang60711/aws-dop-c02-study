@@ -51,7 +51,7 @@ EC2 排程事件（retirement、maintenance）會以 AWS Health 事件發布到 
 </details>
 
 ### Q4
-某 EC2 應用程式在使用 CodeDeploy 進行**第一次**部署時，`ApplicationStop` 生命週期事件失敗，因為執行個體上尚未有任何先前版本的腳本。最快的解決方式是？
+某 EC2 應用程式使用 CodeDeploy 部署。上一個成功部署的 revision 中，`ApplicationStop` 腳本有錯誤（引用了已不存在的路徑），導致之後每次部署都在 `ApplicationStop` 生命週期事件失敗。新版本的腳本已修正。最快的解決方式是？
 
 - A. 重新安裝 CodeDeploy agent
 - B. 建立部署時使用 `--ignore-application-stop-failures` 選項
@@ -62,7 +62,9 @@ EC2 排程事件（retirement、maintenance）會以 AWS Health 事件發布到 
 
 **答案：B**
 
-`ApplicationStop` 執行的是**上一個**成功 revision 的腳本。首次部署或先前版本腳本有問題時，可用 `--ignore-application-stop-failures` 讓部署略過該事件的失敗。D 會移除所有部署邏輯。
+`ApplicationStop`（以及 `BeforeBlockTraffic`、`AfterBlockTraffic`）執行的是**上一個成功部署** revision 的腳本，所以在新版本修正腳本沒有用。使用 `--ignore-application-stop-failures` 讓這次部署略過該事件的失敗，部署成功後，下次就會使用已修正的腳本。A、C 無法改變執行舊腳本的行為；D 會移除所有部署邏輯。
+
+> 注意：執行個體在第一次部署前還沒有 AppSpec 檔，所以**第一次部署不會執行 `ApplicationStop`**。
 
 </details>
 
@@ -95,6 +97,8 @@ Lambda 函式以非同步方式由 S3 事件觸發。在所有重試都失敗後
 **答案：B**
 
 Incident Manager 提供 response plan、on-call schedule、escalation plan、runbook（SSM Automation）與 post-incident analysis，可由 CloudWatch alarm 或 EventBridge 事件自動建立事故。
+
+> 更新：AWS Systems Manager Incident Manager 自 2025/11/7 起進入 maintenance，不再開放新客戶使用（既有客戶可繼續使用）。考題仍可能出現，但實務上新專案需評估替代方案。
 
 </details>
 

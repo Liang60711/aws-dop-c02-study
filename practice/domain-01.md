@@ -98,6 +98,8 @@ CodeBuild 專案需要在建置期間對位於 private subnet 的 RDS 執行整�
 
 ECS 的 CodeDeploy blue/green 部署需要 ALB 或 NLB 及兩個 target group（blue/green），且 ECS service 的 deployment controller 必須是 `CODE_DEPLOY`。ECS 平台不需要 CodeDeploy agent，Fargate 與 EC2 launch type 都支援，CLB 不支援。
 
+> 更新：2025 年 7 月起，ECS 也提供**內建**的 blue/green（之後加入 linear、canary）部署，deployment controller 維持 `ECS` 即可，不需要 CodeDeploy，並支援 lifecycle hooks（Lambda）、bake time 與快速回滾，可搭配 ALB、NLB 或 Service Connect。本題情境明確指定使用 CodeDeploy，所以答案仍是 A、B。
+
 </details>
 
 ### Q7

@@ -83,7 +83,7 @@ Anomaly detection 以歷史資料建模（含季節性），產生動態的預�
 </details>
 
 ### Q6
-資安團隊需要調查是誰刪除了某個 S3 bucket 中的特定物件。帳號已啟用預設的 CloudTrail trail，但在 Event history 中找不到 `DeleteObject` 事件。原因是？
+資安團隊需要調查是誰刪除了某個 S3 bucket 中的特定物件。帳號有一個使用預設設定建立的 CloudTrail trail，但在 trail 寫到 S3 的日誌與 CloudTrail Event history 中都找不到 `DeleteObject` 事件。原因是？
 
 - A. CloudTrail 不記錄 S3 相關操作
 - B. `DeleteObject` 屬於 data event，預設不會被記錄，需要在 trail 中啟用 S3 data events
@@ -94,7 +94,11 @@ Anomaly detection 以歷史資料建模（含季節性），產生動態的預�
 
 **答案：B**
 
-CloudTrail 預設只記錄 management events（例如 `DeleteBucket`），物件層級操作（`GetObject`、`PutObject`、`DeleteObject`）屬於 data events，必須明確啟用。Event history 保留 90 天的 management events。
+CloudTrail 預設只記錄 management events（例如 `DeleteBucket`），物件層級操作（`GetObject`、`PutObject`、`DeleteObject`）屬於 data events，必須明確啟用。Event history 保留 90 天的 management events，所以 C 錯誤。
+
+補充兩個常考細節：
+- **Event history 只顯示 management events。** 即使 trail 啟用了 data events，`DeleteObject` 也不會出現在 Event history，只會出現在 trail 送到 S3 / CloudWatch Logs 的日誌，或 CloudTrail Lake。
+- **Data events 只從啟用後開始記錄**，無法回溯查詢啟用前的刪除操作。
 
 </details>
 
