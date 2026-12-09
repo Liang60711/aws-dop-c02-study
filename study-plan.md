@@ -6,13 +6,13 @@
 
 | 週 | 主題 | 閱讀 | 實作 | 刷題 |
 |---|---|---|---|---|
-| 1 | CI/CD 基礎：CodeCommit/CodeBuild/CodePipeline/CodeArtifact | [Domain 1](domains/01-sdlc-automation.md) 前半 | Lab 1-1、1-2 | — |
-| 2 | 部署策略：CodeDeploy（EC2/Lambda/ECS）、跨帳號 Pipeline | [Domain 1](domains/01-sdlc-automation.md) 後半 | Lab 1-3、1-4 | `--domain 1` |
-| 3 | CloudFormation 進階、StackSets、Systems Manager、Control Tower | [Domain 2](domains/02-config-management-iac.md) | Lab 2-1 ~ 2-3 | `--domain 2` |
-| 4 | 高可用、Auto Scaling、DR 策略、多區域資料庫 | [Domain 3](domains/03-resilient-cloud-solutions.md) | Lab 3-1、3-2 | `--domain 3` |
-| 5 | CloudWatch（Logs/Metrics/Alarms）、X-Ray、集中化日誌 | [Domain 4](domains/04-monitoring-logging.md) | Lab 4-1、4-2 | `--domain 4` |
-| 6 | EventBridge、Config 自動修復、Incident Manager | [Domain 5](domains/05-incident-event-response.md) | Lab 5-1、5-2 | `--domain 5` |
-| 7 | IAM 進階、SCP、Security Hub、GuardDuty、KMS | [Domain 6](domains/06-security-compliance.md) | Lab 6-1、6-2 | `--domain 6` |
+| 1 | CI/CD 基礎：CodeCommit/CodeBuild/CodePipeline/CodeArtifact | [Domain 1](domains/01-sdlc-automation/01-sdlc-automation.md) 前半 | Lab 1-1、1-2 | — |
+| 2 | 部署策略：CodeDeploy（EC2/Lambda/ECS）、跨帳號 Pipeline | [Domain 1](domains/01-sdlc-automation/01-sdlc-automation.md) 後半 | Lab 1-3、1-4 | `--domain 1` |
+| 3 | CloudFormation 進階、StackSets、Systems Manager、Control Tower | [Domain 2](domains/02-config-management-iac/02-config-management-iac.md) | Lab 2-1 ~ 2-3 | `--domain 2` |
+| 4 | 高可用、Auto Scaling、DR 策略、多區域資料庫 | [Domain 3](domains/03-resilient-cloud-solutions/03-resilient-cloud-solutions.md) | Lab 3-1、3-2 | `--domain 3` |
+| 5 | CloudWatch（Logs/Metrics/Alarms）、X-Ray、集中化日誌 | [Domain 4](domains/04-monitoring-logging/04-monitoring-logging.md) | Lab 4-1、4-2 | `--domain 4` |
+| 6 | EventBridge、Config 自動修復、Incident Manager | [Domain 5](domains/05-incident-event-response/05-incident-event-response.md) | Lab 5-1、5-2 | `--domain 5` |
+| 7 | IAM 進階、SCP、Security Hub、GuardDuty、KMS | [Domain 6](domains/06-security-compliance/06-security-compliance.md) | Lab 6-1、6-2 | `--domain 6` |
 | 8 | 總複習 | [速查表](cheatsheets/decision-tables.md) | — | `python tools/quiz.py` 全部 + `--wrong` |
 | 9 | 模擬考 | Skill Builder Official Practice Exam | — | 限時 180 分鐘 |
 | 10 | 弱點補強 → 考試 | 錯題對應的官方文件 | — | `--wrong` 直到清空 |

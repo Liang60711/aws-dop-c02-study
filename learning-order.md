@@ -10,12 +10,12 @@
 
 | 順序 | 領域 | 權重 | 為什麼排這裡 | 對應工作上的藍綠部署 |
 |---|---|---|---|---|
-| 1 | [Domain 1：SDLC Automation](domains/01-sdlc-automation.md) | 22% | 權重最高，也是藍綠部署的核心 | 設計部署流程、選擇流量切換方式、設定自動回滾 |
-| 2 | [Domain 4：Monitoring and Logging](domains/04-monitoring-logging.md) | 15% | 自動回滾要靠 CloudWatch alarm 觸發 | 定義「部署失敗」：5xx 比例、延遲、健康檢查 |
-| 3 | [Domain 2：Configuration Management and IaC](domains/02-config-management-iac.md) | 17% | 把藍綠架構寫成範本，方便重建與審核 | 用 CloudFormation 管理 target group、listener、ECS service |
-| 4 | [Domain 3：Resilient Cloud Solutions](domains/03-resilient-cloud-solutions.md) | 15% | Auto Scaling、多 AZ、DR 和部署的可用性相關 | 確認切換時的容量、健康檢查與 grace period |
-| 5 | [Domain 5：Incident and Event Response](domains/05-incident-event-response.md) | 14% | EventBridge 自動化與排錯 | 部署失敗時的通知與處理流程 |
-| 6 | [Domain 6：Security and Compliance](domains/06-security-compliance.md) | 17% | 觀念較獨立，最後集中讀 | 部署用 IAM role 權限最小化 |
+| 1 | [Domain 1：SDLC Automation](domains/01-sdlc-automation/01-sdlc-automation.md) | 22% | 權重最高，也是藍綠部署的核心 | 設計部署流程、選擇流量切換方式、設定自動回滾 |
+| 2 | [Domain 4：Monitoring and Logging](domains/04-monitoring-logging/04-monitoring-logging.md) | 15% | 自動回滾要靠 CloudWatch alarm 觸發 | 定義「部署失敗」：5xx 比例、延遲、健康檢查 |
+| 3 | [Domain 2：Configuration Management and IaC](domains/02-config-management-iac/02-config-management-iac.md) | 17% | 把藍綠架構寫成範本，方便重建與審核 | 用 CloudFormation 管理 target group、listener、ECS service |
+| 4 | [Domain 3：Resilient Cloud Solutions](domains/03-resilient-cloud-solutions/03-resilient-cloud-solutions.md) | 15% | Auto Scaling、多 AZ、DR 和部署的可用性相關 | 確認切換時的容量、健康檢查與 grace period |
+| 5 | [Domain 5：Incident and Event Response](domains/05-incident-event-response/05-incident-event-response.md) | 14% | EventBridge 自動化與排錯 | 部署失敗時的通知與處理流程 |
+| 6 | [Domain 6：Security and Compliance](domains/06-security-compliance/06-security-compliance.md) | 17% | 觀念較獨立，最後集中讀 | 部署用 IAM role 權限最小化 |
 
 讀完前兩個領域，藍綠部署需要的知識就大致齊全。
 

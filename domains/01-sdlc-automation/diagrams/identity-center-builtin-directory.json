@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Identity Center 內建目錄登入（無外部 IdP）",
+    "output": "domains/01-sdlc-automation/diagrams/IdentityCenter內建目錄登入.html",
+    "locale": "zh-TW",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "dev",
+      "type": "external",
+      "icon": "person",
+      "label": "開發者",
+      "sublabel": "瀏覽器 · AWS CLI · GRC",
+      "pos": [
+        40,
+        240
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "portal",
+      "type": "security",
+      "label": "IAM Identity Center",
+      "sublabel": "access portal · Permission Set",
+      "pos": [
+        350,
+        232
+      ],
+      "size": [
+        170,
+        78
+      ],
+      "tag": "管理帳號"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Identity Center 內建目錄",
+      "sublabel": "使用者 · 群組 · 密碼 · MFA",
+      "pos": [
+        350,
+        430
+      ],
+      "size": [
+        170,
+        62
+      ],
+      "tag": "管理帳號"
+    },
+    {
+      "id": "sitrole",
+      "type": "security",
+      "label": "SIT 帳號 role",
+      "sublabel": "AWSReservedSSO_DeveloperAccess_*",
+      "pos": [
+        680,
+        60
+      ],
+      "size": [
+        195,
+        62
+      ],
+      "tag": "SIT 帳號"
+    },
+    {
+      "id": "toolsrole",
+      "type": "security",
+      "label": "Tools 帳號 role",
+      "sublabel": "AWSReservedSSO_DeveloperAccess_*",
+      "pos": [
+        680,
+        240
+      ],
+      "size": [
+        195,
+        62
+      ],
+      "tag": "Tools 帳號"
+    },
+    {
+      "id": "prodrole",
+      "type": "security",
+      "label": "PROD 帳號 role",
+      "sublabel": "AWSReservedSSO_ReadOnlyAccess_*",
+      "pos": [
+        680,
+        430
+      ],
+      "size": [
+        195,
+        62
+      ],
+      "tag": "PROD 帳號"
+    },
+    {
+      "id": "repo",
+      "type": "database",
+      "label": "CodeCommit",
+      "sublabel": "Git repo",
+      "pos": [
+        1010,
+        240
+      ],
+      "size": [
+        140,
+        62
+      ],
+      "tag": "Tools 帳號"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS Organization",
+      "wraps": [
+        "portal",
+        "store",
+        "sitrole",
+        "toolsrole",
+        "prodrole",
+        "repo"
+      ],
+      "pad": 28
+    },
+    {
+      "kind": "security-group",
+      "label": "管理帳號",
+      "wraps": [
+        "portal",
+        "store"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "security-group",
+      "label": "SIT 帳號",
+      "wraps": [
+        "sitrole"
+      ],
+      "pad": 12
+    },
+    {
+      "kind": "security-group",
+      "label": "OU: Deployments · Tools 帳號",
+      "wraps": [
+        "toolsrole",
+        "repo"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "security-group",
+      "label": "PROD 帳號",
+      "wraps": [
+        "prodrole"
+      ],
+      "pad": 12
+    }
+  ],
+  "connections": [
+    {
+      "from": "dev",
+      "to": "portal",
+      "label": "aws sso login（瀏覽器）",
+      "variant": "emphasis"
+    },
+    {
+      "from": "portal",
+      "to": "store",
+      "label": "驗證密碼 + MFA",
+      "variant": "security"
+    },
+    {
+      "from": "portal",
+      "to": "sitrole",
+      "label": "DeveloperAccess",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "from": "portal",
+      "to": "toolsrole",
+      "label": "DeveloperAccess",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "portal",
+      "to": "prodrole",
+      "label": "ReadOnlyAccess",
+      "variant": "security"
+    },
+    {
+      "from": "toolsrole",
+      "to": "repo",
+      "label": "git push（GRC）",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "使用者怎麼建立",
+      "items": [
+        "Identity Source 維持預設的 Identity Center directory",
+        "直接在 Identity Center 建立使用者和群組，強制 MFA",
+        "Permission Set 指派給群組，再對應到各帳號"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "每天怎麼用",
+      "items": [
+        "早上 aws sso login 一次，走瀏覽器驗證",
+        "之後 git pull / push 照常用，role 臨時憑證自動換新",
+        "SSO token 過期（預設 8 小時）才需要重新登入"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "跟外部 IdP 的差別",
+      "items": [
+        "密碼和 MFA 由 AWS 驗證，不經過公司 AD",
+        "員工離職要另外到 Identity Center 停用",
+        "之後可以把 Identity Source 改成 AD 或 SAML IdP"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "考試重點",
+      "items": [
+        "沒有外部 IdP 也要集中管理多帳號：Identity Center 內建目錄",
+        "SSO 使用者不能用 Git credentials，要用 git-remote-codecommit",
+        "PROD 只給 ReadOnly，部署交給 Pipeline"
+      ]
+    }
+  ]
+}

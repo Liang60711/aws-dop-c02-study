@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "AWS Organization 多帳號架構（Identity Center + 跨帳號 CI/CD）",
+    "output": "domains/01-sdlc-automation/diagrams/AWS組織多帳號架構.html",
+    "locale": "zh-TW",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "dev",
+      "type": "external",
+      "icon": "person",
+      "label": "開發者",
+      "sublabel": "瀏覽器 / CLI",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        140,
+        62
+      ]
+    },
+    {
+      "id": "idp",
+      "type": "security",
+      "label": "公司 AD / IdP",
+      "sublabel": "Entra ID · Okta · ADFS",
+      "pos": [
+        40,
+        230
+      ],
+      "size": [
+        140,
+        62
+      ],
+      "tag": "公司身分"
+    },
+    {
+      "id": "idc",
+      "type": "security",
+      "label": "IAM Identity Center",
+      "sublabel": "access portal · Permission Set",
+      "pos": [
+        310,
+        230
+      ],
+      "size": [
+        150,
+        62
+      ],
+      "tag": "管理帳號"
+    },
+    {
+      "id": "orgs",
+      "type": "cloud",
+      "label": "AWS Organizations",
+      "sublabel": "Root · OU · SCP · 合併帳單",
+      "pos": [
+        310,
+        420
+      ],
+      "size": [
+        150,
+        62
+      ],
+      "tag": "管理帳號"
+    },
+    {
+      "id": "artifact",
+      "type": "database",
+      "label": "Artifact Bucket",
+      "sublabel": "S3 + KMS CMK",
+      "pos": [
+        840,
+        60
+      ],
+      "size": [
+        140,
+        62
+      ],
+      "tag": "Tools 帳號"
+    },
+    {
+      "id": "repo",
+      "type": "database",
+      "label": "CodeCommit",
+      "sublabel": "Git repo",
+      "pos": [
+        600,
+        230
+      ],
+      "size": [
+        130,
+        62
+      ],
+      "tag": "Tools 帳號"
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "CodePipeline",
+      "sublabel": "CodeBuild · 核准關卡",
+      "pos": [
+        840,
+        230
+      ],
+      "size": [
+        140,
+        62
+      ],
+      "tag": "Tools 帳號"
+    },
+    {
+      "id": "sit",
+      "type": "cloud",
+      "label": "SIT 帳號",
+      "sublabel": "DeployRole · 應用資源",
+      "pos": [
+        690,
+        430
+      ],
+      "size": [
+        140,
+        62
+      ],
+      "tag": "NonProd"
+    },
+    {
+      "id": "prod",
+      "type": "cloud",
+      "label": "PROD 帳號",
+      "sublabel": "DeployRole · 應用資源",
+      "pos": [
+        960,
+        430
+      ],
+      "size": [
+        140,
+        62
+      ],
+      "tag": "Prod"
+    },
+    {
+      "id": "log",
+      "type": "database",
+      "label": "Log Archive 帳號",
+      "sublabel": "CloudTrail · Config 紀錄",
+      "pos": [
+        310,
+        610
+      ],
+      "size": [
+        150,
+        62
+      ],
+      "tag": "Security OU"
+    },
+    {
+      "id": "audit",
+      "type": "security",
+      "label": "Audit 帳號",
+      "sublabel": "GuardDuty · Security Hub",
+      "pos": [
+        560,
+        610
+      ],
+      "size": [
+        150,
+        62
+      ],
+      "tag": "Security OU"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "AWS Organization",
+      "wraps": [
+        "idc",
+        "orgs",
+        "artifact",
+        "repo",
+        "pipeline",
+        "sit",
+        "prod",
+        "log",
+        "audit"
+      ],
+      "pad": 28
+    },
+    {
+      "kind": "security-group",
+      "label": "管理帳號（不放 workload）",
+      "wraps": [
+        "idc",
+        "orgs"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "security-group",
+      "label": "OU: Deployments · Tools 帳號",
+      "wraps": [
+        "artifact",
+        "repo",
+        "pipeline"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "region",
+      "label": "OU: Workloads",
+      "wraps": [
+        "sit",
+        "prod"
+      ],
+      "pad": 22
+    },
+    {
+      "kind": "security-group",
+      "label": "OU: NonProd",
+      "wraps": [
+        "sit"
+      ],
+      "pad": 10
+    },
+    {
+      "kind": "security-group",
+      "label": "OU: Prod",
+      "wraps": [
+        "prod"
+      ],
+      "pad": 10
+    },
+    {
+      "kind": "security-group",
+      "label": "OU: Security",
+      "wraps": [
+        "log",
+        "audit"
+      ],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    {
+      "from": "dev",
+      "to": "idp",
+      "label": "公司帳密 + MFA",
+      "variant": "emphasis"
+    },
+    {
+      "from": "idp",
+      "to": "idc",
+      "label": "SAML · SCIM",
+      "variant": "security"
+    },
+    {
+      "from": "idc",
+      "to": "repo",
+      "label": "臨時憑證 · GRC",
+      "variant": "emphasis"
+    },
+    {
+      "from": "repo",
+      "to": "pipeline",
+      "label": "EventBridge",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pipeline",
+      "to": "artifact",
+      "label": "讀寫 artifact",
+      "variant": "dashed"
+    },
+    {
+      "from": "pipeline",
+      "to": "sit",
+      "label": "AssumeRole 部署",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pipeline",
+      "to": "prod",
+      "label": "人工核准後 AssumeRole",
+      "variant": "security"
+    },
+    {
+      "from": "orgs",
+      "to": "sit",
+      "label": "SCP 套用各 OU",
+      "variant": "dashed"
+    },
+    {
+      "from": "orgs",
+      "to": "log",
+      "label": "Organization Trail",
+      "variant": "dashed"
+    },
+    {
+      "from": "orgs",
+      "to": "audit",
+      "label": "委派管理員",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "開發者登入路徑",
+      "items": [
+        "登入 access portal，不是任何帳號的 IAM user",
+        "驗證交給公司 AD / IdP（SAML），使用者用 SCIM 同步",
+        "選帳號 + Permission Set → 自動 assume AWSReservedSSO_* role",
+        "CodeCommit 用 git-remote-codecommit 搭配臨時憑證"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "跨帳號部署要點",
+      "items": [
+        "SIT / PROD 的 DeployRole 信任 Tools 帳號的 Pipeline role",
+        "Artifact Bucket 必須用 KMS CMK，並在 key policy 允許目標帳號",
+        "PROD 不放開發者身分，只讓 Pipeline 經人工核准後部署"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "治理與考試口訣",
+      "items": [
+        "Organization 是最高層級：Root → OU（最多 5 層）→ 帳號",
+        "SCP 只限制不授權，對管理帳號無效",
+        "邀請加入的帳號要手動建 OrganizationAccountAccessRole",
+        "Role 建在資源端，Trust 指向使用端"
+      ]
+    }
+  ]
+}

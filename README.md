@@ -20,12 +20,12 @@
 
 | # | 領域 | 權重 | 筆記 | 練習題 |
 |---|---|---|---|---|
-| 1 | SDLC Automation | 22% | [notes](domains/01-sdlc-automation.md) | [quiz](practice/domain-01.md) |
-| 2 | Configuration Management and IaC | 17% | [notes](domains/02-config-management-iac.md) | [quiz](practice/domain-02.md) |
-| 3 | Resilient Cloud Solutions | 15% | [notes](domains/03-resilient-cloud-solutions.md) | [quiz](practice/domain-03.md) |
-| 4 | Monitoring and Logging | 15% | [notes](domains/04-monitoring-logging.md) | [quiz](practice/domain-04.md) |
-| 5 | Incident and Event Response | 14% | [notes](domains/05-incident-event-response.md) | [quiz](practice/domain-05.md) |
-| 6 | Security and Compliance | 17% | [notes](domains/06-security-compliance.md) | [quiz](practice/domain-06.md) |
+| 1 | SDLC Automation | 22% | [notes](domains/01-sdlc-automation/01-sdlc-automation.md) | [quiz](practice/domain-01.md) |
+| 2 | Configuration Management and IaC | 17% | [notes](domains/02-config-management-iac/02-config-management-iac.md) | [quiz](practice/domain-02.md) |
+| 3 | Resilient Cloud Solutions | 15% | [notes](domains/03-resilient-cloud-solutions/03-resilient-cloud-solutions.md) | [quiz](practice/domain-03.md) |
+| 4 | Monitoring and Logging | 15% | [notes](domains/04-monitoring-logging/04-monitoring-logging.md) | [quiz](practice/domain-04.md) |
+| 5 | Incident and Event Response | 14% | [notes](domains/05-incident-event-response/05-incident-event-response.md) | [quiz](practice/domain-05.md) |
+| 6 | Security and Compliance | 17% | [notes](domains/06-security-compliance/06-security-compliance.md) | [quiz](practice/domain-06.md) |
 
 ## 目錄結構
 

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "AWS Organizations 階層架構",
+    "output": "AWS組織階層架構.html",
+    "locale": "zh-TW",
+    "quality_profile": "showcase"
+  },
+  "nodes": [
+    { "id": "org", "label": "Organization", "sublabel": "整個組織" },
+    { "id": "root", "label": "Root", "parent": "org", "sublabel": "根容器，不是帳號" },
+    { "id": "mgmt", "label": "Management 帳號", "parent": "root", "sublabel": "管理組織・SCP 無效" },
+    { "id": "ou_sec", "label": "OU：Security", "parent": "root", "sublabel": "安全相關帳號" },
+    { "id": "ou_wl", "label": "OU：Workloads", "parent": "root", "sublabel": "業務工作負載" },
+    { "id": "acct_log", "label": "Log Archive 帳號", "parent": "ou_sec", "sublabel": "Member" },
+    { "id": "acct_audit", "label": "Audit 帳號", "parent": "ou_sec", "sublabel": "Member" },
+    { "id": "ou_prod", "label": "OU：Prod", "parent": "ou_wl", "sublabel": "巢狀 OU" },
+    { "id": "ou_sit", "label": "OU：SIT", "parent": "ou_wl", "sublabel": "巢狀 OU" },
+    { "id": "acct_prod", "label": "Prod 帳號", "parent": "ou_prod", "sublabel": "Member" },
+    { "id": "acct_sit", "label": "SIT 帳號", "parent": "ou_sit", "sublabel": "Member" }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "重點",
+      "items": [
+        "Root 是容器（像根目錄），不是帳號",
+        "OU 可巢狀，最多 5 層",
+        "SCP 可掛在 Root / OU / 帳號，由上往下繼承",
+        "SCP 對 Management 帳號無效"
+      ]
+    }
+  ]
+}
