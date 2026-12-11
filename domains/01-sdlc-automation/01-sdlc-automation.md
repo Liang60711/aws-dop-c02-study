@@ -86,6 +86,34 @@
 | Blue/Green | Replacement | 無 | 最快（切回） | 最高 | 立即回滾、零停機 |
 | Canary / Linear | Replacement（Blue/Green 的流量切換方式） | 無 | 快 | 中 | 小比例流量驗證 |
 
+### 各策略的進行方式（EC2 / ECS）
+
+**All-at-once**
+- **EC2**：CodeDeploy In-place 搭配 `CodeDeployDefault.AllAtOnce`，或 Elastic Beanstalk 的 All at once。所有機器**同時**停掉舊版、安裝新版、再啟動，過程中服務中斷。
+- **ECS**：沒有這個選項。效果最接近的是 Rolling update 設 `minimumHealthyPercent = 0`：先停掉所有舊 task，再啟動新 task，過程中服務中斷。
+
+**Rolling**
+- **EC2**：CodeDeploy In-place 搭配 `OneAtATime` / `HalfAtATime`，或 EB 的 Rolling。每批機器先從 Target Group 移除，等既有連線排空後更新，通過健康檢查再加回；接著處理下一批。機器總數不變，所以更新期間容量會下降。
+- **ECS**：ECS 預設的 Rolling update（deployment controller = `ECS`）。依 `minimumHealthyPercent` / `maximumPercent` 一批批啟動新 task、加入 Target Group，再關閉舊 task。可開啟 **deployment circuit breaker**，失敗時自動回滾。
+
+**Rolling with additional batch**
+- **EC2**：EB 專有。先**多開一批**新版機器，再對原有機器做 Rolling，全部完成後終止多開的那批，所以更新期間容量維持不變。
+- **ECS**：沒有獨立選項，用 Rolling update 設 `minimumHealthyPercent = 100`、`maximumPercent > 100`（例如 200）即可達到相同效果：先啟動新 task，再關閉舊 task，容量不會下降。
+
+**Immutable**
+- **EC2**：EB 的 Immutable。建立**臨時 ASG**，先開 1 台新版機器驗證，再開出與現有數量相同的新機器，掛在同一個 Load Balancer 後面；全部健康後移入原 ASG，終止舊機器並刪除臨時 ASG。同類做法還有 CloudFormation `AutoScalingReplacingUpdate`（建新 ASG 取代舊的）和 ASG **Instance Refresh**。
+- **ECS**：沒有獨立選項。task 本來就是不可變的，每次部署一定會啟動新 task，所以 Rolling 和 Blue/Green 本身就符合 Immutable 的精神。
+
+**Blue/Green**
+- **EC2**：
+  - CodeDeploy Blue/Green：複製原本的 ASG，建立一組新機器（green）並安裝新版；Load Balancer 把流量從舊機器（blue）轉到新機器，等待設定的時間後終止舊機器。
+  - EB：clone 出一個新環境並部署新版，再用 **Swap environment URLs** 交換兩個環境的 CNAME。
+- **ECS**：CodeDeploy Blue/Green（deployment controller = `CODE_DEPLOY`）。在 green Target Group 啟動新的 **task set**，可先透過 test listener 驗證；接著 production listener 切到 green，等待後終止原本的 task set。ECS 也有原生的 Blue/Green（不經過 CodeDeploy），可用 lifecycle hook 在各階段插入驗證。
+
+**Canary / Linear**
+- **EC2**：CodeDeploy 的 EC2 Blue/Green **不支援**依百分比切流量（Canary / Linear 只適用 Lambda 與 ECS）。EC2 要做到依比例切流量，可用 EB 的 **Traffic splitting**、ALB 的 **weighted target group**，或 Route 53 的 weighted routing。
+- **ECS**：屬於 Blue/Green 的流量切換方式。CodeDeploy 用 `ECSCanary10Percent5Minutes`（先切 10%，5 分鐘後切剩下的 90%）或 `ECSLinear10PercentEvery1Minutes`（每分鐘多切 10%）；ECS 原生部署也支援 Canary / Linear。可搭配 CloudWatch alarm，觸發時自動切回。
+
 ## 3. 考試關鍵字 → 答案
 
 - 「部署失敗時自動回滾 + 依 CloudWatch alarm」→ CodeDeploy deployment group 啟用 alarm-based automatic rollback
