@@ -2,46 +2,36 @@
 
 > 權重最高的領域。核心是 **CodePipeline + CodeBuild + CodeDeploy** 三件套，以及各種部署策略與跨帳號設計。
 
-## 1. 核心服務
+## 1. 筆記地圖
 
-### CodePipeline
-- Stage → Action（Source / Build / Test / Deploy / Approval / Invoke）。
-- **Manual approval action**：可搭配 SNS 通知審核者。
-- **跨帳號部署**：
-  - Artifact bucket 必須使用 **客戶自管 KMS 金鑰（CMK）**，預設 `aws/s3` 金鑰無法跨帳號共用。
-  - 目標帳號建立 **cross-account IAM role**，pipeline 的 action 以 `roleArn` assume。
-  - Artifact bucket policy 與 KMS key policy 都要允許目標帳號。
-- **跨區域**：每個 action 所在區域都需要一個 artifact store。
-- 觸發方式：EventBridge 事件（建議）、Webhook、Polling（舊式）。V2 pipeline 支援 git tag / branch / file path 篩選觸發。
+```mermaid
+flowchart LR
+    CC[03 CodeCommit<br/>原始碼] --> CP
+    subgraph CP[06 CodePipeline 串起整條流程]
+      direction LR
+      S[Source] --> B[Build<br/>04 CodeBuild] --> D[Deploy<br/>07 CodeDeploy 等]
+    end
+    CA[05 CodeArtifact<br/>套件庫] -. 建置時安裝套件 .-> B
+```
 
-### CodeBuild
-- `buildspec.yml` phases：`install` → `pre_build` → `build` → `post_build`；另有 `reports`、`artifacts`、`cache`。
-- **機密**：`env.parameter-store` / `env.secrets-manager`，不要寫在明文 `variables`。
-- **VPC 存取**：設定 VPC、private subnet、Security Group；需要對外連線時，subnet 要走 NAT Gateway。
-- **Cache**：S3 cache 或 local cache（Docker layer / source / custom），用來加速建置。
-- **Test reports**：支援 JUnit、Cucumber 等格式，並顯示 code coverage。
+| 檔案 | 內容 |
+|---|---|
+| **01 總覽**（本檔） | 筆記地圖、其他相關服務、**部署策略**（跨服務）、考試關鍵字、動手實作 |
+| [02 服務比較](02-aws-code-services-comparison.md) | 五個 Code 服務**橫向比較**：地區等級、VPC 位置、從 private subnet 連線的成本、計費、部署目標、與 Azure DevOps 的差異 |
+| [03 CodeCommit](03-codecommit.md) | 驗證方式（HTTPS / SSH / GRC）、權限控管、approval rule、事件與通知 |
+| [04 CodeBuild](04-codebuild.md) | buildspec、phase 順序、環境變數與機密、VPC、cache、batch build、test reports |
+| [05 CodeArtifact](05-codeartifact.md) | domain / repo / upstream、auth token、跨帳號、package origin controls |
+| [06 CodePipeline](06-codepipeline.md) | stage / action、觸發方式、執行模式、**跨帳號與跨區部署**、CloudFormation action、V2 功能 |
+| [07 CodeDeploy](07-codedeploy.md) | deployment config、**appspec hooks 順序**、回滾、agent、Auto Scaling 整合 |
 
-### CodeDeploy
-| 平台 | 部署類型 | 重點 |
-|---|---|---|
-| EC2 / On-prem | In-place、Blue/Green | 需要 CodeDeploy agent；`appspec.yml` hooks |
-| Lambda | Canary、Linear、All-at-once | 以 alias 切流量；`BeforeAllowTraffic` / `AfterAllowTraffic` hooks |
-| ECS | Blue/Green（Canary / Linear / All-at-once） | 需要 ALB/NLB + **兩個 target group**、production listener（可選 test listener） |
+每個服務檔的第 1 節都是「基本介紹」：是什麼、Regional / Global、在 VPC 內或外、計費方式。
 
-- **EC2 in-place hooks 順序**：`ApplicationStop` → `DownloadBundle` → `BeforeInstall` → `Install` → `AfterInstall` → `ApplicationStart` → `ValidateService`（掛在 LB 後方時另有 `BeforeBlockTraffic`/`AfterBlockTraffic`/`BeforeAllowTraffic`/`AfterAllowTraffic`）。
-- **自動回滾**：deployment group 設定「deployment 失敗時」或「CloudWatch alarm 觸發時」自動回滾。
-- **Deployment config**：`CodeDeployDefault.OneAtATime`、`HalfAtATime`、`AllAtOnce`，或自訂 minimum healthy hosts。
-- ECS 現在也提供原生 blue/green 部署（不必經過 CodeDeploy），作答時以題目描述的工具為準。
+### 其他相關服務（沒有獨立檔案）
 
-### CodeArtifact
-- 套件代理/快取（npm、PyPI、Maven、NuGet……）。
-- **Upstream repository** + **external connection** 連到公開 registry。
-- 無網際網路的 VPC：使用 `codeartifact.api`、`codeartifact.repositories` 與 S3 gateway 的 **VPC endpoints**。
-
-### 其他
-- **Amazon ECR**：image scanning（basic / enhanced 搭配 Inspector）、lifecycle policy、跨區域/跨帳號 replication。
-- **AWS SAM / CDK**：SAM 的 `DeploymentPreference` 會在背後建立 CodeDeploy 的 Lambda canary/linear 部署。
-- **Elastic Beanstalk 部署策略**：All at once、Rolling、Rolling with additional batch、Immutable、Traffic splitting、Blue/Green（swap CNAME）。
+- **Amazon ECR**：image scanning（basic / enhanced 搭配 Inspector）、lifecycle policy、跨區域 / 跨帳號 replication。
+- **AWS SAM / CDK**：SAM 的 `AutoPublishAlias` ＋ `DeploymentPreference` 會在背後建立 CodeDeploy 的 Lambda canary / linear 部署。
+- **Elastic Beanstalk 部署策略**：All at once、Rolling、Rolling with additional batch、Immutable、Traffic splitting、Blue/Green（swap CNAME），細節見下一節。
+- **CodeConnections**（舊名 CodeStar Connections）：連接 GitHub、GitLab、Bitbucket 等外部 source。
 
 ## 2. 部署策略速查
 
@@ -115,6 +105,8 @@
 - **ECS**：屬於 Blue/Green 的流量切換方式。CodeDeploy 用 `ECSCanary10Percent5Minutes`（先切 10%，5 分鐘後切剩下的 90%）或 `ECSLinear10PercentEvery1Minutes`（每分鐘多切 10%）；ECS 原生部署也支援 Canary / Linear。可搭配 CloudWatch alarm，觸發時自動切回。
 
 ## 3. 考試關鍵字 → 答案
+
+> 這裡只列最常見的幾題，各服務完整的題型整理在 03～07 每個檔案的最後一節。
 
 - 「部署失敗時自動回滾 + 依 CloudWatch alarm」→ CodeDeploy deployment group 啟用 alarm-based automatic rollback
 - 「Lambda 先導 10% 流量 5 分鐘」→ `LambdaCanary10Percent5Minutes`

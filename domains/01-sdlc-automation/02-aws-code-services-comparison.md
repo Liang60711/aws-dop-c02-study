@@ -2,6 +2,8 @@
 
 > 涵蓋 **CodeCommit / CodeBuild / CodeDeploy / CodePipeline / CodeArtifact**。
 > 五個都是 **Regional 服務**，也都是 **AWS 託管、位於你的 VPC 外**。唯一的例外是 CodeBuild 可以選擇「跑進」你的 VPC。
+> 系列筆記：[01 總覽](01-sdlc-automation.md) → **02 服務比較** → [03 CodeCommit](03-codecommit.md) → [04 CodeBuild](04-codebuild.md) → [05 CodeArtifact](05-codeartifact.md) → [06 CodePipeline](06-codepipeline.md) → [07 CodeDeploy](07-codedeploy.md)
+> 本檔只做**橫向比較**；各服務的細節（buildspec、appspec、跨帳號設定等）請看 03～07。
 
 ## 1. 總覽比較表
 
@@ -16,6 +18,8 @@
 | **CodeArtifact** | 私有套件庫（npm、PyPI、Maven） | Regional | VPC 外 | `codeartifact.api`、`codeartifact.repositories` ＋ S3 Gateway | S3 Gateway（免費）＋ 兩個 Interface Endpoint | ・upstream repo ＋ external connection 連公開 registry<br>・domain 跨帳號共用<br>・auth token 最長 12 小時 |
 
 ### 計費方式（us-east-1 參考價，以官方價格頁為準）
+
+> 各服務計費的完整說明見該服務檔的第 1 節「基本介紹」。
 
 | 服務 | 計費單位 | 免費額度（每月） | 參考價 | 容易忽略的額外成本 |
 |---|---|---|---|---|

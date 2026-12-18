@@ -1,9 +1,29 @@
 # CodeCommit
 
 > AWS 託管的 Git 程式碼倉庫。**Regional 服務**，endpoint 在 **VPC 外**。
-> 和其他 Code 服務的比較見 [aws-code-services-comparison.md](aws-code-services-comparison.md)。
+> 系列筆記：[01 總覽](01-sdlc-automation.md) → [02 服務比較](02-aws-code-services-comparison.md) → **03 CodeCommit** → [04 CodeBuild](04-codebuild.md) → [05 CodeArtifact](05-codeartifact.md) → [06 CodePipeline](06-codepipeline.md) → [07 CodeDeploy](07-codedeploy.md)
 
-## 1. 對外開放嗎？
+## 1. 基本介紹
+
+| 項目 | 說明 |
+|---|---|
+| **是什麼** | AWS 託管的私有 Git repo，可以想成 AWS 版的 GitHub / Azure Repos |
+| **服務等級** | **Regional**：repo 建在某個 Region，**沒有原生跨 Region 複製** |
+| **VPC 內或外** | **VPC 外**（AWS 託管的公開 endpoint）；private subnet 要連的話，用 `git-codecommit` / `codecommit` Interface Endpoint 或 NAT |
+| **計費方式** | 按**活躍使用者**計費：前 5 位免費，之後 $1/人/月；超過包含的額度時，加收儲存費和 Git 請求費。詳見第 7 節 |
+| **服務狀態** | 2024 年 7 月起**不開放新客戶**，既有客戶可繼續使用；考試仍可能出現 |
+
+```mermaid
+flowchart LR
+    Dev[開發者] -- "git push<br/>(HTTPS / SSH / GRC)" --> CC[(CodeCommit repo)]
+    CC -- 事件 --> EB[EventBridge]
+    EB --> CP[CodePipeline]
+    EB --> L[Lambda / SNS]
+    CC -- PR --> AR{Approval rule<br/>核准足夠?}
+    AR -- 是 --> M[Merge 到 main]
+```
+
+## 2. 對外開放嗎？
 
 | 層面 | 狀態 | 說明 |
 |---|---|---|
@@ -15,7 +35,7 @@
 - IAM policy 加 `aws:SourceVpce` 條件 → 只允許經過指定的 VPC Endpoint（`git-codecommit`）。
 - 地端可走 VPN / Direct Connect → VPC Interface Endpoint；地端 DNS 用 Route 53 Resolver inbound endpoint 解析。
 
-## 2. 驗證方式
+## 3. 驗證方式
 
 **共同前提：三種方式都要在 IAM 授權 CodeCommit 權限**（例如 `codecommit:GitPull`、`codecommit:GitPush`）。沒有 IAM 權限，用哪一種都連不進去。
 差別只在 **綁的是哪一種 IAM 身分**、**憑證是長期還是暫時**。
@@ -41,7 +61,7 @@
 git clone codecommit://<帳號A的profile>@<repo>   3. GRC 自動用暫時憑證存取
 ```
 
-## 3. 權限控管
+## 4. 權限控管
 
 | 需求 | 做法 |
 |---|---|
@@ -64,7 +84,7 @@ git clone codecommit://<帳號A的profile>@<repo>   3. GRC 自動用暫時憑證
 }
 ```
 
-## 4. 事件、通知與整合
+## 5. 事件、通知與整合
 
 | 機制 | 目標 | 用途 |
 |---|---|---|
@@ -73,7 +93,7 @@ git clone codecommit://<帳號A的profile>@<repo>   3. GRC 自動用暫時憑證
 | **Repository triggers**（舊） | SNS、Lambda | 只支援 push、建立/刪除 branch 等 repo 事件 |
 | **CodeGuru Reviewer** | 關聯 repo | PR 自動程式碼審查 |
 
-## 5. 其他重點
+## 6. 其他重點
 
 - **加密**：傳輸中用 HTTPS / SSH；靜態用 KMS 加密（預設 AWS 受管 key，可改用客戶自管 key）。
 - **沒有原生跨 Region 複製**：要做 DR 或多區，用 **EventBridge → CodeBuild / Lambda** 執行 `git push --mirror` 到另一個 Region 的 repo。
@@ -81,7 +101,7 @@ git clone codecommit://<帳號A的profile>@<repo>   3. GRC 自動用暫時憑證
 - **不支援 Git LFS**：大型二進位檔建議放 S3。
 - **服務狀態**：官方價格頁目前寫著「AWS CodeCommit is no longer available to new customers」（2024 年 7 月起），既有客戶可照常使用。考試仍可能出現 CodeCommit 題目。
 
-## 6. 計費方式（依官方價格頁）
+## 7. 計費方式（依官方價格頁）
 
 **CodeCommit 不按 GB 收傳輸費，但不是只收儲存費**，會收的有三項：
 
@@ -99,7 +119,7 @@ git clone codecommit://<帳號A的profile>@<repo>   3. GRC 自動用暫時憑證
 - 使用量是**所有 Region 合併**按月計算；未用完的儲存量和請求數不會累積到下個月。
 - 每位使用者包含多少儲存量和請求數，請直接看官方價格頁的表格（https://aws.amazon.com/codecommit/pricing/）。
 
-## 7. 考試常見題型
+## 8. 考試常見題型
 
 | 題目情境 | 答案 |
 |---|---|
